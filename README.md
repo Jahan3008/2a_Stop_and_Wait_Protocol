@@ -9,38 +9,63 @@ To write a python program to perform stop and wait protocol
 5. If your frames reach the server it will send ACK signal to client
 6. Stop the Program
 ## PROGRAM
-client.py
+Client
 ```
 import socket
-s=socket.socket()
-s.bind(('localhost',8000))
-s.listen(5)
-c,addr=s.accept()
+c = socket.socket()
+c.connect(("localhost", 8000))
+c.settimeout(5)
+print("Connected to server...")
 while True:
- i=input("Enter a data: ")
- c.send(i.encode())
- ack=c.recv(1024).decode()
- if ack:
-   print(ack)
-   continue
- else:
-   c.close()
-   break
-```
+    msg = input("Message: ")
+    while True:
+        c.send(msg.encode())
 
-server.py
+        if msg == "exit":
+            break
+
+        try:
+            ack = c.recv(1024).decode()
+
+            if ack == "ACK":
+                print("ACK received")
+                break   # Send next frame
+
+        except socket.timeout:
+            print("No ACK received, Resending...")
+
+    if msg == "exit":
+        break
+c.close()
+```
+Server
 ```
 import socket
-s=socket.socket()
-s.connect(('localhost',8000))
+s = socket.socket()
+s.bind(("localhost", 8000))
+s.listen(1)
+print("Server ready... Waiting for connection")
+c, addr = s.accept()
+print("Connected to", addr)
 while True:
- print(s.recv(1024).decode())
- s.send("Acknowledgement Recived".encode())
+    msg = c.recv(1024).decode()
+
+    if not msg:
+        break
+
+    print("Received:", msg)
+
+    # Send ACK for every received frame
+    c.send("ACK".encode())
+
+    if msg == "exit":
+        break
+
+c.close()
+s.close()
 ```
 ## OUTPUT
-
-![Screenshot 2024-10-04 215154](https://github.com/user-attachments/assets/73442baf-c06f-4586-a302-8398a47da078)
-
+<img width="1067" height="254" alt="image" src="https://github.com/user-attachments/assets/76487d43-fcf5-4c86-9e0e-faa02e8ea0b7" />
 
 ## RESULT
 Thus, python program to perform stop and wait protocol was successfully executed.
